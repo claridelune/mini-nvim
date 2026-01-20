@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "lune.nvim": {
+      "rev": "a3db9abdc534fcac87d92eec4dc4d704eb04261c",
+      "src": "https://github.com/claridelune/lune.nvim"
+    },
     "nvim-lspconfig": {
       "rev": "92ee7d42320edfbb81f3cad851314ab197fa324a",
       "src": "https://github.com/neovim/nvim-lspconfig"

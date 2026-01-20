@@ -4,6 +4,7 @@ vim.pack.add {
 	'https://github.com/wakatime/vim-wakatime',
 	'https://github.com/stevearc/oil.nvim',
 	'https://github.com/sphamba/smear-cursor.nvim',
+	'https://github.com/claridelune/lune.nvim',
 }
 
 vim.g.mapleader = ' '
@@ -24,13 +25,14 @@ vim.o.termguicolors = true
 vim.o.smoothscroll = true
 vim.o.grepprg = 'rg --vimgrep --no-messages --smart-case'
 vim.o.statusline = '[%n] %<%f %h%w%m%r%=%-14.(%l,%c%V%) %P'
-vim.opt.clipboard = "unnamedplus"
+vim.o.colorcolumn = '80'
+vim.o.textwidth = 80
 
 vim.o.tabstop = 2
 vim.o.shiftwidth = 2
 
 vim.o.background = "dark"
-vim.cmd.colorscheme('habamax')
+vim.cmd.colorscheme('lune')
 
 vim.cmd('syntax off')
 
@@ -46,6 +48,20 @@ require('smear_cursor').setup({
 
 -- keymaps
 vim.keymap.set('n', '<leader>cf', ':Cfilter /\\c/')
+vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
+-- Copy to OS clipboard.
+vim.keymap.set('n', '<Leader>y', '"+y')
+vim.keymap.set('v', '<Leader>y', '"+y')
+vim.keymap.set('n', '<Leader>yy', '"+yy')
+
+-- Copy all to OS clipboard
+vim.keymap.set('n', '<Leader>+y', ':%y+<CR>')
+
+-- Paste from OS clipboard
+vim.keymap.set('n', '<Leader>p', '"+p')
+vim.keymap.set('n', '<Leader>P', '"+P')
+vim.keymap.set('v', '<Leader>p', '"+p')
+vim.keymap.set('v', '<Leader>P', '"+P"`"`"')
 
 -- vim.lsp.enable('basedpyright')
 
@@ -58,23 +74,11 @@ vim.api.nvim_create_autocmd('FileType', {
 vim.api.nvim_create_autocmd('LspAttach', {
 	callback = function(args)
 		local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-		local bufnr = args.buf
-
-		vim.o.signcolumn = 'yes:1'
-
+		vim.wo.signcolumn = 'yes:1'
 		if client:supports_method('textDocument/completion') then
 			vim.o.complete = 'o,.,w,b,u'
 			vim.o.completeopt = 'menu,menuone,popup,noinsert'
-			vim.lsp.completion.enable(true, client.id, bufnr)
+			vim.lsp.completion.enable(true, client.id, args.buf)
 		end
-
-		if client:supports_method('textDocument/formatting') then
-			vim.api.nvim_create_autocmd('BufWritePre', {
-				buffer = bufnr,
-				callback = function()
-					vim.lsp.buf.format({ bufnr = bufnr })
-				end,
-			})
-		end
-	end,
+	end
 })
