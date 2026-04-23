@@ -32,7 +32,7 @@ vim.o.tabstop = 2
 vim.o.shiftwidth = 2
 
 vim.o.background = "dark"
-vim.cmd.colorscheme('lune')
+vim.cmd.colorscheme('default')
 
 vim.cmd('syntax off')
 
@@ -41,7 +41,7 @@ require('oil').setup({
 })
 
 require('smear_cursor').setup({
-	stiffness = 0.8,
+	stiffness = 1.0,
 	trailing_stiffness = 0.5,
 	distance_stop_animating = 0.5,
 })
@@ -63,13 +63,28 @@ vim.keymap.set('n', '<Leader>P', '"+P')
 vim.keymap.set('v', '<Leader>p', '"+p')
 vim.keymap.set('v', '<Leader>P', '"+P"`"`"')
 
--- vim.lsp.enable('basedpyright')
+-- Avoid accidental quit
+vim.keymap.set('c', 'q', 'close', {noremap = true})
+
+-- Highliting
+
+vim.filetype.add({
+	extension = {
+		Rmd = "rmd",
+		qmd = "qmd"
+	}
+})
+
+vim.treesitter.language.register("markdown", "rmd")
+vim.treesitter.language.register("markdown", "qmd")
 
 vim.api.nvim_create_autocmd('FileType', {
 	callback = function()
 		pcall(vim.treesitter.start)
 	end,
 })
+
+-- LSP
 
 vim.api.nvim_create_autocmd('LspAttach', {
 	callback = function(args)
